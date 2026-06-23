@@ -13,7 +13,7 @@
 
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process;
 
 use clap::CommandFactory;
@@ -39,7 +39,7 @@ fn main() {
     }
 }
 
-fn generate(out_dir: &PathBuf) -> std::io::Result<()> {
+fn generate(out_dir: &Path) -> std::io::Result<()> {
     fs::create_dir_all(out_dir)?;
 
     // The single clap::Command, shared with `wl-copyfile --help`.

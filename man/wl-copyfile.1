@@ -10,7 +10,7 @@ Copy a file to the Wayland clipboard as an image, a path, and a file at once
 .SH OPTIONS
 .TP
 \fB\-t\fR, \fB\-\-type\fR \fI<MIME>\fR
-Override the media type of the file (autodetected from the extension otherwise, e.g. image/png)
+Override the media type of the file (autodetected from the extension otherwise, e.g. image/png). Note: forcing a text type (e.g. text/plain) makes the file\*(Aqs own contents — not its path — the pasted text
 .TP
 \fB\-\-no\-path\fR
 Offer only the file\*(Aqs media type; skip the path, uri\-list and file\-manager representations
