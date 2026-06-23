@@ -1,0 +1,39 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH wl-copyfile 1  "wl-copyfile 0.1.0" 
+.SH NAME
+wl\-copyfile \- Copy a file to the Wayland clipboard as an image, a path, and a file at once
+.SH SYNOPSIS
+\fBwl\-copyfile\fR [\fB\-t\fR|\fB\-\-type\fR] [\fB\-\-no\-path\fR] [\fB\-p\fR|\fB\-\-primary\fR] [\fB\-f\fR|\fB\-\-foreground\fR] [\fB\-o\fR|\fB\-\-paste\-once\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIFILE\fR> 
+.SH DESCRIPTION
+Copy a file to the Wayland clipboard as an image, a path, and a file at once
+.SH OPTIONS
+.TP
+\fB\-t\fR, \fB\-\-type\fR \fI<MIME>\fR
+Override the media type of the file (autodetected from the extension otherwise, e.g. image/png)
+.TP
+\fB\-\-no\-path\fR
+Offer only the file\*(Aqs media type; skip the path, uri\-list and file\-manager representations
+.TP
+\fB\-p\fR, \fB\-\-primary\fR
+Use the "primary" selection instead of the regular clipboard
+.TP
+\fB\-f\fR, \fB\-\-foreground\fR
+Stay in the foreground serving paste requests instead of forking into the background
+.TP
+\fB\-o\fR, \fB\-\-paste\-once\fR
+Serve a single paste request, then exit (clears the clipboard after the first paste)
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Print what was copied to stderr
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.TP
+<\fIFILE\fR>
+File to copy to the clipboard
+.SH VERSION
+v0.1.0

@@ -1,0 +1,78 @@
+version: '3'
+
+# Dev tasks for wl-copyfile. Run `task --list` to see everything. Enter the
+# flake devShell (`nix develop` / direnv) so cargo, the Wayland headers and
+# go-task are on PATH.
+
+vars:
+  CARGO: cargo
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+    silent: true
+
+  build:
+    desc: Build the binary (target/release/wl-copyfile)
+    cmds:
+      - "{{.CARGO}} build --release"
+
+  run:
+    desc: 'Build & run, e.g. `task run -- ~/Pictures/shot.png --verbose`'
+    cmds:
+      - "{{.CARGO}} run --bin wl-copyfile -- {{.CLI_ARGS}}"
+
+  test:
+    desc: Run the unit tests
+    cmds:
+      - "{{.CARGO}} test"
+
+  docs:
+    desc: Regenerate man/wl-copyfile.1 from the clap command
+    cmds:
+      # gen-assets emits the man page + shell completions; completions are
+      # build-time artifacts produced by Nix, so only the man page is committed.
+      - rm -rf .gen && {{.CARGO}} run --quiet --bin wl-copyfile-gen-assets -- .gen
+      - cp .gen/wl-copyfile.1 man/wl-copyfile.1
+      - rm -rf .gen
+
+  docs-check:
+    desc: Verify the committed man page matches the clap command
+    cmds:
+      - task: docs
+      - git diff --exit-code -- man/wl-copyfile.1
+
+  fmt:
+    desc: Format all source files
+    cmds:
+      - "{{.CARGO}} fmt"
+
+  fmt-check:
+    desc: Verify formatting without changing files
+    cmds:
+      - "{{.CARGO}} fmt --check"
+
+  lint:
+    desc: Static analysis with clippy (warnings are errors)
+    cmds:
+      - "{{.CARGO}} clippy --all-targets -- -D warnings"
+
+  check:
+    desc: All quality gates (fmt-check + lint + test + docs-check) — run before pushing
+    cmds:
+      - task: fmt-check
+      - task: lint
+      - task: test
+      - task: docs-check
+
+  nix-build:
+    desc: Build the Nix package
+    cmds:
+      - nix build .#wl-copyfile
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf target result

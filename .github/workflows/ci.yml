@@ -1,0 +1,39 @@
+# CI: build + test + lint + formatting + man-page drift, plus the Nix package.
+# No untrusted event inputs are interpolated into any run: step.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Wayland headers
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo build --all-targets --locked
+      - run: cargo test --locked
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo fmt --check
+      - name: Man page is current
+        run: |
+          tmp="$(mktemp -d)"
+          cargo run --quiet --bin wl-copyfile-gen-assets -- "$tmp"
+          diff "$tmp/wl-copyfile.1" man/wl-copyfile.1
+
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix build .#wl-copyfile --print-build-logs
+      - run: nix flake check --print-build-logs

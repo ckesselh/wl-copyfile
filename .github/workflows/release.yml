@@ -1,0 +1,42 @@
+# Release: when a GitHub Release is published, build the x86_64-linux binary and
+# attach it (with the man page, docs and a SHA256) to that release.
+# Safe by construction: the tag name is read via the REF_NAME env var and used
+# quoted; no github.event.* field is interpolated into any run: step.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Wayland headers
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Stage artifacts
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ver="${REF_NAME#v}"
+          cargo run --quiet --bin wl-copyfile-gen-assets -- man
+          stage="wl-copyfile-${ver}-x86_64-linux"
+          mkdir -p "$stage"
+          cp target/release/wl-copyfile "$stage/"
+          cp README.md LICENSE CHANGELOG.md "$stage/"
+          cp -r man "$stage/"
+          tar -czf "${stage}.tar.gz" "$stage"
+          sha256sum "${stage}.tar.gz" > "${stage}.tar.gz.sha256"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_NAME: ${{ github.ref_name }}
+        run: gh release upload "$REF_NAME" wl-copyfile-*.tar.gz wl-copyfile-*.sha256 --clobber

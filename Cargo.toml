@@ -1,0 +1,68 @@
+[package]
+name = "wl-copyfile"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Copy a file to the Wayland clipboard as an image, a path, and a file at once"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/ckesselh/wl-copyfile"
+homepage = "https://github.com/ckesselh/wl-copyfile"
+categories = ["command-line-utilities"]
+keywords = ["clipboard", "wayland", "wl-clipboard", "screenshot", "cli"]
+# Targets are declared explicitly; do not let Cargo auto-discover src/bin/*.rs
+# (that would add a stray "gen-assets" bin alongside the named one below).
+autobins = false
+
+# --- Single source of truth ---------------------------------------------------
+# The library exposes the clap `Cli` (derive Parser) plus the core `run()`. Both
+# binaries depend on the library, so the clap command is defined exactly once and
+# reused via `clap::CommandFactory` (Cli::command()):
+#   * wl-copyfile            -> the real CLI
+#   * wl-copyfile-gen-assets -> writes the man page + shell completions at build
+#                               time, then deleted from $out in package.nix.
+[lib]
+name = "wl_copyfile"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wl-copyfile"
+path = "src/main.rs"
+
+[[bin]]
+name = "wl-copyfile-gen-assets"
+path = "src/bin/gen-assets.rs"
+
+[dependencies]
+# CLI parsing + the single command definition shared by every surface.
+clap = { version = "4.5", features = ["derive"] }
+# Man page (clap_mangen) and shell completions (clap_complete) are generated from
+# the SAME clap::Command, so they can never drift from --help.
+clap_mangen = "0.2"
+clap_complete = "4.5"
+# Wayland clipboard backend: wlroots data-control, multi-MIME copy, daemonizing
+# serve. `copy_multi`/`prepare_copy_multi` are the core this tool is built on.
+wl-clipboard-rs = "0.9"
+# fork(2) + dup2(2) for backgrounding, exactly as wl-copy does.
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Lints declared centrally so `cargo build`, the editor (rust-analyzer) and CI
+# all see the same policy — no need to repeat `-D warnings` everywhere (though CI
+# still passes it as a backstop).
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+# This is a tiny CLI; flagging unwrap/expect/panic keeps error handling honest.
+# Allowed in tests via #[cfg(test)] modules, which these lints already skip.
+unwrap_used = "warn"
+expect_used = "warn"
+todo = "warn"
