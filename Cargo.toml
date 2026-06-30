@@ -38,7 +38,7 @@ path = "src/bin/gen-assets.rs"
 clap = { version = "4.5", features = ["derive"] }
 # Man page (clap_mangen) and shell completions (clap_complete) are generated from
 # the SAME clap::Command, so they can never drift from --help.
-clap_mangen = "0.2"
+clap_mangen = "0.3"
 clap_complete = "4.5"
 # Wayland clipboard backend: wlroots data-control, multi-MIME copy, daemonizing
 # serve. `copy_multi`/`prepare_copy_multi` are the core this tool is built on.
