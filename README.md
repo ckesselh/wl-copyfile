@@ -47,6 +47,11 @@ the right thing happens everywhere without you choosing a format up front.
 - Regular or `--primary` selection.
 - Works with any file, not just images (the path / uri-list / file-manager
   representations always apply).
+- Further formats of your choosing in the same selection (`--also`): a text as
+  `text/plain` **and** `text/html`, so a mail editor pastes it formatted and a
+  terminal pastes it plain.
+- Reads from standard input (`-`), and can confirm the copy with a desktop
+  notification (`--notify`).
 - Polished `--help`, a man page, and bash/zsh/fish completions — all generated
   from one source.
 
@@ -100,6 +105,12 @@ $ wl-copyfile --foreground shot.png
 
 # put it on the primary selection (middle-click paste)
 $ wl-copyfile --primary shot.png
+
+# a text in two formats: formatted where HTML is understood, plain elsewhere
+$ wl-copyfile --no-path --type text/plain reply.txt --also text/html=reply.html
+
+# text from a pipe, without the trailing newline, confirmed by a notification
+$ echo 'git push --force-with-lease' | wl-copyfile -n - --notify='The push command'
 ```
 
 ### Options
@@ -108,12 +119,44 @@ $ wl-copyfile --primary shot.png
 | --- | --- |
 | `-t`, `--type <MIME>` | Override the autodetected media type. |
 | `--no-path` | Offer only the media type; skip path / uri-list / file-manager forms. |
+| `--also <MIME=FILE>` | Offer FILE's contents under MIME as well. Repeatable. |
+| `-n`, `--trim-newline` | Drop one trailing newline from the text formats. |
+| `--notify[=TEXT]` | Show a desktop notification once copied; TEXT says what it was. |
 | `-p`, `--primary` | Use the primary selection instead of the regular clipboard. |
 | `-f`, `--foreground` | Stay in the foreground instead of forking. |
 | `-o`, `--paste-once` | Serve a single paste, then exit. |
 | `-v`, `--verbose` | Print what was copied. |
 
+`FILE` may be `-` for standard input, which is offered as `text/plain` (or as
+`--type`) and has no path representations.
+
 See `man wl-copyfile` for the full reference.
+
+### Several formats (`--also`)
+
+Each `--also MIME=FILE` adds one more format to the selection, served from that
+file. Whatever order the formats are given in, `text/plain` is what terminals
+and text fields get: it also backs the `text/plain;charset=utf-8`, `STRING`,
+`UTF8_STRING` and `TEXT` aliases. A `text/plain` given this way takes the place
+of the file's path as the pasted text; the path stays available as
+`text/uri-list`. Naming one type twice is an error.
+
+### Notification (`--notify`)
+
+`--notify` shows "Copied to clipboard" with the file name, sent
+with `notify-send` under the application name `wl-copyfile`. Give the text
+after an equals sign (`--notify='Reply to Anna'`) to say what was copied in
+your own words. If the notification cannot be shown, the copy still stands and
+a warning goes to stderr.
+
+The notification asks for the sound `message-new-instant`. Daemons with sound
+support play it. [mako](https://github.com/emersion/mako) has none, but can run
+a player for this application's notifications:
+
+```ini
+[app-name=wl-copyfile]
+on-notify=exec pw-play /usr/share/sounds/freedesktop/stereo/message-new-instant.oga
+```
 
 ## How it works
 
@@ -127,7 +170,8 @@ selection:
   trailing newline, so it pastes cleanly into a terminal;
 - a `file://` URI as `text/uri-list` (CRLF-terminated, per RFC 2483);
 - `x-special/gnome-copied-files` and `application/x-kde-cutselection` so GTK/Qt
-  file managers paste the file itself.
+  file managers paste the file itself;
+- the contents of every `--also` file under the type given for it.
 
 The protocol work — talking `zwlr_data_control_manager_v1`, the per-MIME send
 loop, daemonizing — is handled by
