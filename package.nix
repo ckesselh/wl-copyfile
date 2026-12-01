@@ -3,6 +3,7 @@
   rustPlatform,
   pkg-config,
   installShellFiles,
+  libnotify,
   wayland,
 }:
 
@@ -11,7 +12,7 @@
 # in the form it understands. A thin CLI over wl-clipboard-rs' multi-MIME copy.
 rustPlatform.buildRustPackage {
   pname = "wl-copyfile";
-  version = "0.1.0";
+  version = "0.2.0";
 
   src = ./.;
 
@@ -19,7 +20,7 @@ rustPlatform.buildRustPackage {
   # crates.io 403s nixpkgs' default fetchurl UA, and only fetchCargoVendor sends
   # an allowed UA. Regenerate on dependency changes: set this to lib.fakeHash,
   # build, then copy the printed hash back here.
-  cargoHash = "sha256-YDhXpcyVJSGQ8yIooj4gCe4vK2mGIKJciuUmZ/mna2o=";
+  cargoHash = "sha256-yAdZfsIwzCCKEN4X9lb1NGUzgbpC1ZbGmkgY1oMBnVA=";
 
   nativeBuildInputs = [
     pkg-config # locates libwayland-client for wl-clipboard-rs (wayland-sys)
@@ -29,6 +30,10 @@ rustPlatform.buildRustPackage {
   buildInputs = [
     wayland # libwayland-client, linked by wl-clipboard-rs
   ];
+
+  # `--notify` runs notify-send. Its path is compiled in, so the option works
+  # wherever the package is installed, without a wrapper around the binary.
+  env.WL_COPYFILE_NOTIFY_SEND = lib.getExe' libnotify "notify-send";
 
   # Generate the man page + bash/zsh/fish completions from the single clap
   # command (via the build-only wl-copyfile-gen-assets helper), install them,
@@ -56,7 +61,9 @@ rustPlatform.buildRustPackage {
       can paste whichever representation it understands: the file's own media
       type (e.g. image/png) for chats and editors, the file's path as text for
       terminals and CLIs, and text/uri-list plus the GNOME/KDE file-manager
-      formats for Nautilus/Dolphin. Like wl-copy it forks and keeps serving paste
+      formats for Nautilus/Dolphin. Further formats can be added to the same
+      selection (--also), e.g. text/html next to a plain text, and a desktop
+      notification can confirm the copy (--notify). Like wl-copy it forks and keeps serving paste
       requests in the background. Built on wl-clipboard-rs' multi-MIME copy.
     '';
     homepage = "https://github.com/ckesselh/wl-copyfile";

@@ -1,19 +1,28 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH wl-copyfile 1  "wl-copyfile 0.1.0" 
+.TH wl-copyfile 1  "wl-copyfile 0.2.0" 
 .SH NAME
 wl\-copyfile \- Copy a file to the Wayland clipboard as an image, a path, and a file at once
 .SH SYNOPSIS
-\fBwl\-copyfile\fR [\fB\-t\fR|\fB\-\-type\fR] [\fB\-\-no\-path\fR] [\fB\-p\fR|\fB\-\-primary\fR] [\fB\-f\fR|\fB\-\-foreground\fR] [\fB\-o\fR|\fB\-\-paste\-once\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIFILE\fR> 
+\fBwl\-copyfile\fR [\fB\-\-also\fR] [\fB\-t\fR|\fB\-\-type\fR] [\fB\-\-no\-path\fR] [\fB\-n\fR|\fB\-\-trim\-newline\fR] [\fB\-\-notify\fR] [\fB\-p\fR|\fB\-\-primary\fR] [\fB\-f\fR|\fB\-\-foreground\fR] [\fB\-o\fR|\fB\-\-paste\-once\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIFILE\fR> 
 .SH DESCRIPTION
 Copy a file to the Wayland clipboard as an image, a path, and a file at once
 .SH OPTIONS
+.TP
+\fB\-\-also\fR \fI<MIME=FILE>\fR
+Offer the contents of FILE under MIME as well, from the same selection. Repeatable. Plain text (text/plain) is always what terminals and text fields get, whichever order the formats are given in; a text/plain given here replaces the file\*(Aqs path as the pasted text
 .TP
 \fB\-t\fR, \fB\-\-type\fR \fI<MIME>\fR
 Override the media type of the file (autodetected from the extension otherwise, e.g. image/png). Note: forcing a text type (e.g. text/plain) makes the file\*(Aqs own contents — not its path — the pasted text
 .TP
 \fB\-\-no\-path\fR
 Offer only the file\*(Aqs media type; skip the path, uri\-list and file\-manager representations
+.TP
+\fB\-n\fR, \fB\-\-trim\-newline\fR
+Drop one trailing newline from the text formats, so a pasted command does not run by itself
+.TP
+\fB\-\-notify\fR[=\fI<TEXT>\fR]
+Show a desktop notification once the data is on the clipboard, with TEXT as the description of what was copied (default: the file name). Sent with notify\-send; the notification asks for the sound `message\-new\-instant`, which notification daemons with sound support play
 .TP
 \fB\-p\fR, \fB\-\-primary\fR
 Use the "primary" selection instead of the regular clipboard
@@ -34,6 +43,6 @@ Print help
 Print version
 .TP
 <\fIFILE\fR>
-File to copy to the clipboard
+File to copy to the clipboard, or `\-` to read the data from standard input. Standard input has no path, so it is offered as text/plain (or as \-\-type) only
 .SH VERSION
-v0.1.0
+v0.2.0
